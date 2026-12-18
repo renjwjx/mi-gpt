@@ -1,0 +1,28 @@
+# MiGPT 部署配置（Xiaomi Sound Pro / xiaomi.wifispeaker.l17a）
+#
+# 常用命令：
+#   docker compose up -d        启动（首次会创建容器 mi-gpt-token）
+#   docker compose logs -f      查看日志
+#   docker compose restart      改了 .migpt.js 后重启生效
+#   docker compose up -d --force-recreate   改了 .env 后必须重建容器才生效
+#
+# 首次迁移：先把旧容器停掉并删除，否则 container_name 冲突
+#   docker stop mi-gpt-token && docker rm mi-gpt-token
+
+services:
+  mi-gpt:
+    image: idootop/mi-gpt:latest
+    container_name: mi-gpt-token
+    restart: unless-stopped
+    # 模型配置（OPENAI_BASE_URL / OPENAI_MODEL / OPENAI_API_KEY）从 .env 读取
+    # 注意：这些是创建容器时注入的环境变量，改完要 --force-recreate，restart 不够
+    env_file:
+      - .env
+    volumes:
+      # 人格、唤醒词、ttsCommand 等配置；只读挂载，改完重启容器即可
+      - ./.migpt.js:/app/.migpt.js:ro
+      # passToken 登录态，缺它就会退回密码登录并被小米异地风控拦截
+      - ./.mi.json:/app/.mi.json
+      # 对话记忆数据库。⚠️ 文件必须已存在且是真实数据库，
+      # 不要提前 touch 一个空文件：initDB 见 db 存在会跳过 prisma migrate，空库会直接崩
+      - ./prisma/app.db:/app/prisma/app.db
