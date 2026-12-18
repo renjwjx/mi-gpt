@@ -2,8 +2,11 @@ node_modules
 dist
 .DS_Store
 .yarn
-.env
 .bot.json
-.mi.json
-.migpt.js
+
+# 注意：.env / .mi.json / .migpt.js 已纳入版本管理（仓库为私有）
+# 它们包含模型 API Key、passToken 登录态、设备与人格配置
+# 一旦仓库要改回公开，请先把这三项加回忽略规则并从历史中移除
+
+# 数据库单独用导出/备份管理，不随代码走
 *.db*
